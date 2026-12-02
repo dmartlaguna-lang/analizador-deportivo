@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analizador deportivo</title>
+<meta name="theme-color" content="#1f7a45">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚽%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1b1f1a;--mu:#667061;--ac:#1f7a45;--ac2:#e6f2ea;--bd:#dde2d9;--wa:#a35a00;--wb:#fff3e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121512;--card:#1b201b;--tx:#eef1ec;--mu:#9aa595;--ac:#4cc27f;--ac2:#1d2e23;--bd:#2c342b;--wa:#ffb454;--wb:#33280f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121512;--card:#1b201b;--tx:#eef1ec;--mu:#9aa595;--ac:#4cc27f;--ac2:#1d2e23;--bd:#2c342b;--wa:#ffb454;--wb:#33280f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:1.4rem;margin:8px 0 2px}h2{font-size:1.05rem;margin:0 0 10px}
+.sub{color:var(--mu);margin:0 0 16px;font-size:.92rem}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+.drop{border:2px dashed var(--bd);border-radius:12px;padding:22px;text-align:center;color:var(--mu);cursor:pointer}
+.drop.on{border-color:var(--ac);background:var(--ac2)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs div{position:relative}.thumbs img{height:84px;border-radius:8px;border:1px solid var(--bd);display:block}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;padding:0;line-height:20px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px;cursor:pointer}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+textarea{width:100%;min-height:70px;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:10px}
+.comp{font-weight:600;margin:12px 0 4px;color:var(--ac)}
+.m{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.m small{color:var(--mu);display:block}
+.warn{background:var(--wb);color:var(--wa);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.9rem}
+.pick{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}
+.pick.sel{border-color:var(--ac);background:var(--ac2)}
+.pick h3{margin:0 0 2px;font-size:1rem}.pick .meta{color:var(--mu);font-size:.85rem}
+.pick label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.pick p{margin:6px 0 0;font-size:.92rem}
+.pr{font-weight:700;color:var(--ac);white-space:nowrap}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--bd);border-radius:99px;padding:3px 6px 3px 10px;margin:3px 4px 3px 0;font-size:.85rem;background:var(--bg)}
+.chip button{padding:0 6px;border:0;background:none;color:var(--mu)}
+.combo{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600}
+.st{color:var(--mu);font-size:.9rem;margin-top:8px}
+.tg{padding:8px 16px}.tg.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+</style></head><body><main>
+<h1>⚽ Analizador de partidos</h1>
+<p class="sub">Sube capturas de una jornada, revisa los partidos detectados y pide el análisis. Las probabilidades son estimaciones, no certezas.</p>
+
+<section><h2>1. Imágenes</h2>
+<div class="drop" id="drop">Toca para elegir capturas o arrástralas aquí</div>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div class="thumbs" id="thumbs"></div>
+<div class="row"><button class="p" id="bRec" disabled>Reconocer partidos</button><span class="st" id="stRec"></span></div>
+</section>
+
+<section id="sMatches" hidden><h2>2. Partidos reconocidos</h2>
+<div id="matches"></div><div id="avisos"></div>
+<textarea id="ctx" placeholder="Opcional: pega aquí datos que hayas verificado (clasificación, bajas, alineaciones, cuotas). Los usaré con prioridad."></textarea>
+<div class="row"><button class="p" id="bAn">Analizar partidos</button><button id="bStop" hidden>Detener</button><span class="st" id="stAn"></span></div>
+</section>
+
+<section id="sRes" hidden><h2>3. Resultados</h2>
+<div class="warn">El análisis utiliza inteligencia artificial. Esta versión no consulta todavía estadísticas deportivas en tiempo real: comprueba lesiones, alineaciones, forma y cuotas antes de apostar. Las probabilidades son estimaciones, no certezas.</div>
+<div id="conc"></div>
+<div class="comp" style="margin-top:20px">Combinada según tu objetivo</div>
+<p class="st" style="margin:0 0 8px">¿Cuánto quieres que pague cada dólar? La app busca la combinada más probable que llegue a esa cuota. Cuando veas la cuota real en tu app de apuestas, escríbela en la opción y la app corregirá las siguientes.</p>
+<div class="row" id="tgRow" style="margin-top:0"></div>
+<div id="res"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S={files:[],matches:[],rank:[],per:[],sel:new Set(),out:{c:new Set(),e:new Set(),a:new Set()}};
+let ctl=null;
+async function blobDataURL(blob){return await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(blob)})}
+async function callAI(prompt, blobs=[], tier="default", signal){
+ const images=await Promise.all(blobs.map(blobDataURL));
+ const res=await fetch("/.netlify/functions/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,images,modelTier:tier}),signal});
+ const data=await res.json().catch(()=>({error:"Respuesta no válida del servidor"}));
+ if(!res.ok)throw new Error(data.error||`Error ${res.status}`);
+ return data;
+}
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const ERR={not_granted:"Has rechazado el permiso para usar Claude.",rate_limited:"Demasiadas peticiones seguidas. Espera un momento.",images_unavailable:"Este visor no permite enviar imágenes."};
+const errTxt=e=>ERR[e&&e.code]||"No se pudo completar: "+((e&&e.message)||"error desconocido");
+(async()=>{try{const r=await fetch("/.netlify/functions/ai");if(!r.ok)throw new Error();$("stRec").textContent="Lista para analizar imágenes."}catch(e){$("stRec").textContent="Conecta la función de IA en Netlify para activar el análisis."}upd()})();
+
+/* imágenes */
+const drop=$("drop"),fin=$("file");
+drop.onclick=()=>fin.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};
+drop.ondragleave=()=>drop.classList.remove("on");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");add(e.dataTransfer.files)};
+fin.onchange=()=>{add(fin.files);fin.value=""};
+async function shrink(f){const u=URL.createObjectURL(f);const im=new Image();im.src=u;await im.decode();
+ const k=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;
+ c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ return new Promise(r=>c.toBlob(b=>r(b),"image/jpeg",.85))}
+async function add(list){for(const f of [...list]){if(!f.type.startsWith("image/"))continue;
+ try{const b=await shrink(f);S.files.push({b,u:URL.createObjectURL(b)})}catch(e){}}draw();upd()}
+function draw(){const t=$("thumbs");t.textContent="";S.files.forEach((f,i)=>{const d=el("div"),im=el("img"),x=el("button","","✕");
+ im.src=f.u;x.onclick=()=>{S.files.splice(i,1);draw();upd()};d.append(im,x);t.append(d)})}
+function upd(){$("bRec").disabled=!S.files.length}
+
+/* fase 1 */
+$("bRec").onclick=async()=>{
+ const st=$("stRec");st.textContent="Leyendo imágenes…";$("bRec").disabled=true;
+ const p=`Eres un lector de capturas deportivas. Extrae SOLO los encuentros que se ven en las imágenes. No inventes ninguno. Si un dato no se lee bien, deja el campo vacío y avísalo en "avisos". Ignora cuotas.
+Responde únicamente con JSON: {"partidos":[{"local":"","visitante":"","competicion":"","fecha":"","hora":""}],"avisos":["..."]}
+Agrupa mentalmente por competición pero devuelve una lista plana. Fecha de hoy: ${new Date().toISOString().slice(0,10)}.`;
+ try{const r=await callAI(p,S.files.map(f=>f.b),"default");
+  const seen=new Set();
+  S.matches=(r.partidos||[]).filter(m=>{const k=(m.local+"|"+m.visitante+"|"+(m.fecha||"")).toLowerCase();if(seen.has(k))return false;seen.add(k);return m.local&&m.visitante});
+  S.avisos=r.avisos||[];showMatches();st.textContent=""}
+ catch(e){st.textContent=errTxt(e)}
+ upd()};
+function showMatches(){$("sMatches").hidden=false;const box=$("matches");box.textContent="";
+ const g={};S.matches.forEach((m,i)=>{(g[m.competicion||"Competición sin identificar"]??=[]).push(i)});
+ Object.entries(g).forEach(([c,ix])=>{box.append(el("div","comp",c));
+  ix.forEach(i=>{const m=S.matches[i],r=el("div","m"),l=el("div");
+   l.append(el("span","",m.local+" vs "+m.visitante),el("small","",[m.fecha,m.hora].filter(Boolean).join(" · ")||"Fecha no detectada"));
+   const x=el("button","","Quitar");x.onclick=()=>{S.matches.splice(i,1);showMatches()};r.append(l,x);box.append(r)})});
+ if(!S.matches.length)box.append(el("p","st","No se detectó ningún partido. Prueba con una captura más nítida."));
+ const a=$("avisos");a.textContent="";(S.avisos||[]).forEach(t=>a.append(el("div","warn","⚠ "+t)));
+ $("bAn").disabled=!S.matches.length}
+
+/* objetivo */
+S.tgt=2;S.off=new Set();S.per=[];
+function drawTg(){const r=$("tgRow");r.textContent="";
+ const inp=document.createElement("input");inp.type="number";inp.min="1.1";inp.step="0.1";inp.value=S.tgt;inp.inputMode="decimal";
+ inp.style.cssText="width:90px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)";
+ inp.onchange=()=>{const v=parseFloat(inp.value);if(v>1.05){S.tgt=v;drawTg();showCombo()}};
+ r.append(inp,el("span","st","por dólar"));
+ [1.5,3,5,10,15,20].forEach(v=>{const b=el("button","tg"+(S.tgt===v?" on":""),"×"+v);b.onclick=()=>{S.tgt=v;drawTg();showCombo()};r.append(b)})}
+drawTg();
+
+/* análisis */
+function mkPrompt(list,extra){return `Eres analista deportivo. Fecha de hoy: ${new Date().toISOString().slice(0,10)}. NO tienes acceso a internet: usa solo tu conocimiento y los datos que aporte el usuario, que tienen prioridad. Nunca inventes cifras, lesiones ni alineaciones. Lo que no puedas respaldar con seguridad (clasificación actual, bajas, forma reciente) va en "sin_verificar". No asumas más motivación solo por la posición en la tabla.
+Partidos:
+${list}
+${extra}
+Para cada partido analiza contexto (liga/copa, ida/vuelta, objetivos, rotaciones, rivalidad) y estadística (forma local/visitante, goles, tarjetas, h2h y córners: equipos que atacan por bandas, presionan alto o generan muchos córners).
+Devuelve: "conclusion" (lo más probable, 1 o 2 frases), "contexto", "sin_verificar" y "opciones": de 4 a 5 selecciones candidatas de mercados distintos, de la más a la menos probable, con probabilidades que vayan desde muy seguras (hasta unos 85%) hasta difíciles (unos 25%). Mercados posibles, cualquiera que tenga fundamento: goles totales, goles de un equipo (por ejemplo más de 1.5 goles del equipo local o del visitante, con el nombre real del equipo), ganador, doble oportunidad, hándicap, ambos marcan, goles en la 1ª parte, córners totales, córners de un equipo, córners en la 1ª parte, tarjetas totales o de un equipo, y cualquier otro mercado habitual. Incluye una opción de córners cuando tenga fundamento. PROHIBIDO proponer más de 0.5 goles en total: en goles totales la línea mínima es 1.5. Las líneas de goles de un equipo también pueden ser 1.5. Probabilidades honestas, sin inflar. Máximo 1 frase por campo.
+Responde SOLO con JSON:
+{"partidos":[{"partido":"","competicion":"","conclusion":"","contexto":"","sin_verificar":[""],"opciones":[{"mercado":"","probabilidad":0,"argumento":"","riesgo":""}]}]}
+"probabilidad" es un entero 0-100 (tu estimación).`}
+$("bAn").onclick=async()=>{
+ ctl=new AbortController();const st=$("stAn");st.textContent="Analizando… puede tardar uno o dos minutos.";
+ $("bAn").disabled=true;$("bStop").hidden=false;
+ const list=S.matches.map((m,i)=>`${i+1}. ${m.local} vs ${m.visitante} | ${m.competicion||"?"} | ${m.fecha||""} ${m.hora||""}`).join("\n");
+ try{const r=await callAI(mkPrompt(list,"Datos del usuario: "+($("ctx").value.trim()||"(ninguno)")),[],"complex",ctl.signal);
+  S.per=r.partidos||[];S.off=new Set();showConc();showCombo();st.textContent="";$("sRes").scrollIntoView({behavior:"smooth"})}
+ catch(e){st.textContent=e&&e.code==="cancelled"?"Cancelado.":errTxt(e)}
+ $("bStop").hidden=true;$("bAn").disabled=false};
+$("bStop").onclick=()=>ctl&&ctl.abort();
+
+function showConc(){$("sRes").hidden=false;
+ const cc=$("conc");cc.textContent="";cc.append(el("div","comp","Lo más probable en cada partido"));
+ S.per.forEach((m,i)=>{const d=el("div","pick"+(S.off.has(i)?"":" sel")),l=el("label"),cb=document.createElement("input");
+  cb.type="checkbox";cb.checked=!S.off.has(i);cb.onchange=()=>{cb.checked?S.off.delete(i):S.off.add(i);d.classList.toggle("sel",cb.checked);showCombo()};
+  const w=el("div");w.style.flex="1";
+  w.append(el("h3","",m.partido),el("div","meta",(m.competicion||"")+" · usar en la combinada"+(m.confirmado?" · alineación confirmada":"")),el("p","",m.conclusion||""),el("p","","Contexto: "+(m.contexto||"")));
+  if((m.sin_verificar||[]).length)w.append(el("div","warn","Sin verificar: "+m.sin_verificar.join("; ")));
+  l.append(cb,w);d.append(l);
+  const dt=el("details"),sm=el("summary","","Confirmar con alineaciones (opcional)"),ta=document.createElement("textarea");
+  ta.placeholder="Pega alineaciones, bajas o novedades de este partido…";
+  const fi=document.createElement("input");fi.type="file";fi.accept="image/*";fi.multiple=true;fi.style.marginTop="8px";
+  const row=el("div","row"),bt=el("button","p","Reanalizar este partido"),ss=el("span","st");
+  bt.onclick=()=>reAn(i,ta.value,[...fi.files],bt,ss);row.append(bt,ss);dt.append(sm,ta,fi,row);d.append(dt);cc.append(d)})}
+
+async function reAn(i,txt,files,bt,ss){
+ if(!txt.trim()&&!files.length){ss.textContent="Añade texto o una captura.";return}
+ const m=S.per[i];bt.disabled=true;ss.textContent="Reanalizando…";
+ try{const blobs=[];for(const f of files)if(f.type.startsWith("image/"))blobs.push(await shrink(f));
+  const ex="Alineaciones, bajas y novedades confirmadas por el usuario (prioridad máxima; si hay imágenes, léelas): "+(txt.trim()||"(ver imágenes)")+"\nAnaliza SOLO este partido y devuelve un único elemento en \"partidos\". Si lo aportado cambia el análisis, refléjalo.";
+  const r=await callAI(mkPrompt(m.partido+" | "+(m.competicion||"?"),ex),blobs,"complex");
+  const n=(r.partidos||[])[0];if(!n)throw{message:"Respuesta vacía"};
+  S.per[i]={...n,partido:m.partido,competicion:m.competicion||n.competicion,confirmado:true};
+  showConc();showCombo()}
+ catch(e){ss.textContent=errTxt(e);bt.disabled=false}}
+
+/* calibración con cuotas reales */
+S.obs={};
+try{S.obs=JSON.parse(localStorage.getItem("calObs")||"{}")}catch(e){}
+function saveObs(){try{localStorage.setItem("calObs",JSON.stringify(S.obs))}catch(e){}}
+function legF(){const v=Object.values(S.obs).filter(o=>o.n>0&&o.ratio>0);if(!v.length)return 1;return Math.exp(v.reduce((a,o)=>a+Math.log(o.ratio)/o.n,0)/v.length)}
+function addObs(key,n,ratio){S.obs[key]={n,ratio,t:Date.now()};
+ const ks=Object.keys(S.obs).sort((a,b)=>S.obs[b].t-S.obs[a].t);ks.slice(10).forEach(k=>delete S.obs[k]);saveObs()}
+
+function showCombo(){const b=$("res");b.textContent="";const T=S.tgt,f=legF();
+ const lo=p=>Math.max(1.01,f/(p/100));
+ const ms=S.per.map((m,i)=>({i,m,o:(m.opciones||[]).map(o=>({...o,probabilidad:Number(o.probabilidad)})).filter(o=>o.mercado&&o.probabilidad>0&&o.probabilidad<100&&!(/0[.,]5/.test(o.mercado)&&/gol/i.test(o.mercado)&&!/córner|corner|tarjeta|equipo|parte|tiempo|local|visitante|marca/i.test(o.mercado)))})).filter(x=>x.o.length&&!S.off.has(x.i));
+ if(Object.keys(S.obs).length){const w=el("div","warn",`Corrección activa: según las cuotas reales que anotaste, tu app paga cerca del ${Math.round(f*100)}% de la cuota justa por selección. Las opciones de abajo ya lo tienen en cuenta.`);
+  const r=el("button","","Quitar corrección");r.style.cssText="display:block;margin-top:8px;font-size:.85rem;padding:5px 10px";r.onclick=()=>{S.obs={};saveObs();showCombo()};w.append(r);b.append(w)}
+ if(!ms.length){b.append(el("p","st","No hay partidos disponibles para la combinada."));return}
+ let st=new Map([[0,[{q:1,picks:[]}]]]);const all=[];
+ for(const x of ms){const nx=new Map();for(const [k,v] of st)nx.set(k,v.slice());
+  for(const arr of st.values())for(const s of arr)for(const o of x.o){const q=s.q*lo(o.probabilidad),pk=s.picks.concat([{m:x.m,o}]);
+   if(q>=T*0.7&&q<=T*1.5)all.push({q,picks:pk});
+   if(q<T){const k=Math.round(Math.log(q)/0.004),c=nx.get(k)||[];if(c.length<3){c.push({q,picks:pk});nx.set(k,c)}}}
+  st=nx}
+ const pj=z=>z.picks.reduce((a,p)=>a*p.o.probabilidad/100,1);all.forEach(z=>{z.d=Math.abs(Math.log(z.q/T));z.pj=pj(z)});
+ all.sort((a,c)=>Math.abs(a.d-c.d)<0.01?c.pj-a.pj:a.d-c.d);const out=[],seen=new Set();
+ for(const x of all){const k=x.picks.map(p=>p.m.partido+p.o.mercado).sort().join("|");if(seen.has(k))continue;seen.add(k);out.push(x);if(out.length>=5)break}
+ let note="";
+ if(!out.length){const pk=ms.map(x=>({m:x.m,o:x.o.reduce((a,c)=>c.probabilidad<a.probabilidad?c:a)}));
+  const q=pk.reduce((a,p)=>a*lo(p.o.probabilidad),1);out.push({q,picks:pk});
+  note=`Con estos partidos no logro acercarme a ×${T}. La combinación más cercana que encuentro es ×${q.toFixed(2)}. Cambia el objetivo o añade más partidos.`}
+ else if(Math.abs(Math.log(out[0].q/T))>0.15)note=`No encuentro una combinación muy cerca de ×${T}. La más próxima es ×${out[0].q.toFixed(2)}.`
+ if(note)b.append(el("div","warn",note));
+ out.forEach((x,n)=>{const c=el("div","combo"),h=el("h3","",(note?"Lo más cercano":"Opción "+(n+1))+" · cuota estimada ×"+x.q.toFixed(2));h.style.margin="0 0 6px";c.append(h);
+  x.picks.forEach(p=>{const r=el("div","m"),l=el("div");l.append(el("span","",p.m.partido),el("small","",p.o.mercado+(p.o.argumento?" · "+p.o.argumento:"")));
+   r.append(l,el("span","pr",Math.round(p.o.probabilidad)+"%"));c.append(r)});
+  const pr=x.picks.reduce((a,p)=>a*(p.o.probabilidad/100),1);
+  const t=el("div","st",`Probabilidad conjunta estimada: ${(pr*100).toFixed(pr<.1?1:0)}%. Cada dólar pagaría unos ${x.q.toFixed(2)} si sale.`);t.style.fontWeight="600";c.append(t);
+  if(x.picks.length>=6)c.append(el("div","warn","Muchas selecciones: cada una añade riesgo de fallo."));
+  if(x.picks.some(p=>(p.m.sin_verificar||[]).length))c.append(el("div","warn","Alguna selección tiene datos sin verificar. Compruébalos antes de decidir."));
+  /* cuota real */
+  const key=x.picks.map(p=>p.m.partido+"|"+p.o.mercado).sort().join("#"),q0=x.picks.reduce((a,p)=>a/(p.o.probabilidad/100),1),prev=S.obs[key];
+  const rw=el("div","row");rw.append(el("span","st","Cuota real en tu app:"));
+  const inp=document.createElement("input");inp.type="number";inp.step="0.01";inp.min="1.01";inp.inputMode="decimal";inp.placeholder="ej. 2.70";if(prev)inp.value=(prev.ratio*q0).toFixed(2);
+  inp.style.cssText="width:90px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)";
+  const bt=el("button","p","Corregir");
+  bt.onclick=()=>{const v=parseFloat(inp.value);if(!(v>1))return;addObs(key,x.picks.length,v/q0);showCombo()};
+  rw.append(inp,bt);c.append(rw);b.append(c)})}
+</script><script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script></body></html>

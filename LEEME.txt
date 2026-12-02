@@ -1,0 +1,22 @@
+ANALIZADOR DEPORTIVO - PRIMERA VERSIÓN INDEPENDIENTE
+
+Qué incluye
+- La página web original adaptada para dejar de depender de Claude Artifacts.
+- Una función de servidor de Netlify que llama a la API de OpenAI.
+- La clave de OpenAI queda en el servidor de Netlify, no en el navegador.
+- Manifest y service worker básicos para que se pueda instalar como PWA.
+
+ANTES DE PUBLICAR
+1. Necesitas una cuenta de API en OpenAI y una clave secreta. ChatGPT Plus/Free no incluye automáticamente saldo de API.
+2. En Netlify, configura la variable de entorno OPENAI_API_KEY con tu clave. No la pegues en index.html ni la compartas en el chat.
+3. Opcional: configura OPENAI_MODEL. Valor inicial: gpt-6.1-terra.
+4. Vuelve a desplegar el sitio después de configurar las variables.
+5. Publica la carpeta completa del proyecto (no solamente index.html) en Netlify.
+
+IMPORTANTE SOBRE EL USO PÚBLICO
+Cualquier visitante que abra la web podrá enviar imágenes y consumir la API que pagas tú. Antes de compartir el enlace públicamente, hay que añadir protección contra bots y límites de uso por visitante (por ejemplo, Cloudflare Turnstile y un contador de uso). Sin esa protección, alguien podría generar consumo no autorizado.
+
+LIMITACIÓN ACTUAL
+La aplicación ya puede reconocer las capturas y generar análisis mediante IA, pero todavía no consulta automáticamente una base de datos deportiva en vivo. Las lesiones, alineaciones, forma reciente, clasificación y cuotas deben verificarse o añadirse en una siguiente fase. Las probabilidades son estimaciones y no garantizan resultados.
+
+El endpoint de IA es /.netlify/functions/ai
